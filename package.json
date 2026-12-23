@@ -1,0 +1,17 @@
+{
+  "name": "skybound",
+  "version": "2.0.0",
+  "private": true,
+  "description": "A realistic flight simulator in one web page, and as an app for Mac and Windows. Everything in it, from the ground to the engine sound, is made by code.",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node tests/all.mjs",
+    "mac": "npm run build && npm --prefix desktop ci && node desktop/pack.mjs mac",
+    "win": "npm run build && npm --prefix desktop ci && node desktop/pack.mjs win"
+  },
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "three": "0.188.0"
+  }
+}

@@ -1,0 +1,3 @@
+// What the page may ask of the app: quit, full screen on or off, and to save a file where the player says. Nothing else crosses over.
+const { contextBridge, ipcRenderer } = require('electron'); const s = ipcRenderer.sendSync('state'); let full = s.full, tell = () => { }; ipcRenderer.on('full', (e, v) => { full = v; tell(v); });
+contextBridge.exposeInMainWorld('skyboundApp', { version: s.version, platform: s.platform, quit: () => ipcRenderer.send('app', 'quit'), full: v => ipcRenderer.send('app', 'full', !!v), save: (name, bytes) => ipcRenderer.invoke('save', String(name), bytes), isFull: () => full, onFull: f => { tell = f; } });

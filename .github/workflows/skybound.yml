@@ -69,6 +69,7 @@ jobs:
           name: windows
           path: desktop/out/Skybound-Windows-Setup.exe
           retention-days: 1
+          compression-level: 0
 
   windows:
     name: Install and fly on Windows
@@ -130,6 +131,7 @@ jobs:
           name: mac
           path: desktop/out/Skybound-Mac.dmg
           retention-days: 1
+          compression-level: 0
       - name: Open the disk image, copy the app, start and fly
         run: bash desktop/check/mac.sh desktop/out/Skybound-Mac.dmg flight
       - uses: actions/upload-artifact@v7
@@ -169,6 +171,7 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: write
+      actions: write
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
@@ -184,3 +187,9 @@ jobs:
           ls -la files
           gh release create "v$VERSION" files/Skybound-Mac.dmg files/Skybound-Windows-Setup.exe files/Skybound-Browser.html \
             --target "$GITHUB_SHA" --title "Skybound $VERSION" --notes-file desktop/release.md
+      - name: Remove the copies that were passed between the jobs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '.artifacts[] | select(.name == "mac" or .name == "windows") | .id' |
+            while read -r id; do gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$id"; done

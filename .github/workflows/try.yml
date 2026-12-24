@@ -1,17 +1,24 @@
-name: Try the Mac graphics
+name: Compare the pictures
 on: push
 permissions:
   contents: read
   actions: read
 jobs:
-  window:
-    runs-on: macos-26-intel
-    timeout-minutes: 6
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
-          name: mac
-          run-id: 51497446255
+          name: pictures-mac-intel
+          path: mac
+          run-id: 51508304136
           github-token: ${{ github.token }}
-      - run: bash check/window.sh Skybound-Mac.dmg
+      - uses: actions/download-artifact@v8
+        with:
+          name: pictures-windows
+          path: windows
+          run-id: 51508304136
+          github-token: ${{ github.token }}
+      - run: python3 -m pip install -q --break-system-packages pillow numpy && python3 check/compare.py mac windows

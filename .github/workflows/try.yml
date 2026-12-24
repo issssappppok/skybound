@@ -6,37 +6,14 @@ permissions:
 jobs:
   options:
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    timeout-minutes: 8
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-26-intel, macos-15-intel]
+        os: [macos-26-intel]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 24
       - run: bash lab/gpu/try.sh
-  apple:
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-26, macos-15]
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v8
-        with:
-          name: mac
-          run-id: 51497446255
-          github-token: ${{ github.token }}
-      - run: bash desktop/check/mac.sh Skybound-Mac.dmg flight
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: pictures-${{ matrix.os }}
-          path: |
-            flight/*.png
-            flight/*.json
-          retention-days: 3

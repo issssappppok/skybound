@@ -4,4 +4,3 @@
 
 **Any other computer:** open `Skybound-Browser.html` in a current browser.
 
-GitHub built these files from this version of the code, then started and flew both apps on a Mac (Apple chip and Intel) and on Windows.

@@ -107,11 +107,11 @@ jobs:
             flight/*.json
           retention-days: 14
 
-  mac:
+  mac: # on an Intel Mac: GitHub has more of them free, and the app is packed for both kinds in any case
     name: Pack for Mac and fly there
     needs: game
     if: needs.game.outputs.fresh == 'true' || github.event_name == 'workflow_dispatch'
-    runs-on: macos-latest
+    runs-on: macos-26-intel
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
@@ -143,10 +143,10 @@ jobs:
             flight/*.json
           retention-days: 14
 
-  intel:
-    name: Fly on an Intel Mac
+  apple: # GitHub gives up after 15 minutes when no such Mac is free. That does not stop the release, a failed flight does
+    name: Fly on a Mac with an Apple chip
     needs: mac
-    runs-on: macos-26-intel
+    runs-on: macos-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
@@ -157,7 +157,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: pictures-mac-intel
+          name: pictures-mac-apple
           path: |
             flight/*.png
             flight/*.json
@@ -165,8 +165,8 @@ jobs:
 
   release:
     name: Put it on the Releases page
-    needs: [game, mac, intel, windows]
-    if: needs.game.outputs.fresh == 'true' && github.ref_name == github.event.repository.default_branch
+    needs: [game, mac, apple, windows]
+    if: ${{ !cancelled() && needs.game.outputs.fresh == 'true' && needs.windows.result == 'success' && needs.mac.result == 'success' && needs.apple.result != 'failure' && github.ref_name == github.event.repository.default_branch }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -182,12 +182,24 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.game.outputs.version }}
+          APPLE: ${{ needs.apple.result }}
         run: |
           mv files/index.html files/Skybound-Browser.html
           ls -la files
-          gh release create "v$VERSION" files/Skybound-Mac.dmg files/Skybound-Windows-Setup.exe files/Skybound-Browser.html \
-            --target "$GITHUB_SHA" --title "Skybound $VERSION" --notes-file desktop/release.md
+          cp desktop/release.md notes.md
+          if [ "$APPLE" = success ]; then
+            echo "GitHub built these files from this version of the code, then started and flew both apps on Windows and on a Mac (Apple chip and Intel)."
+          else
+            echo "GitHub built these files from this version of the code, then started and flew both apps on Windows and on an Intel Mac. No Mac with an Apple chip was free for this check, so the app has not been started on one yet."
+          fi >> notes.md
+          if gh release view "v$VERSION" > /dev/null 2>&1; then
+            gh release edit "v$VERSION" --notes-file notes.md
+          else
+            gh release create "v$VERSION" files/Skybound-Mac.dmg files/Skybound-Windows-Setup.exe files/Skybound-Browser.html \
+              --target "$GITHUB_SHA" --title "Skybound $VERSION" --notes-file notes.md
+          fi
       - name: Remove the copies that were passed between the jobs
+        if: needs.apple.result == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

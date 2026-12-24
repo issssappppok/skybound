@@ -96,6 +96,6 @@ npm run win      # on Windows or Linux with NSIS: desktop/out/Skybound-Windows-S
 | `desktop` | The Mac and Windows app around it, and how it is packed |
 | `tests` | `npm test`, and tools that fly and measure the game in a real browser (they need [Playwright](https://playwright.dev), each file says how it is used at its top) |
 
-Every push builds and tests the game. To bring out a new version, raise `version` in `desktop/package.json` and push: GitHub packs both apps, starts and flies them on a Mac (Apple chip and Intel) and on Windows, and puts them on the Releases page.
+Every push builds and tests the game. To bring out a new version, raise `version` in `desktop/package.json` and push: GitHub packs both apps, starts and flies them on a Mac (Apple chip and Intel) and on Windows, and puts them on the Releases page. If GitHub has no Mac with an Apple chip free, that one flight is left out and the release says so.
 
 Made with [three.js](https://threejs.org) and [Electron](https://www.electronjs.org). See [THIRD-PARTY.md](THIRD-PARTY.md).

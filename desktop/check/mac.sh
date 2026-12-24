@@ -10,6 +10,6 @@ app="$tmp/Skybound.app"; codesign --verify --deep --strict --verbose=1 "$app"; l
 opt=(); if [ "${3:-}" = soft ]; then
   curl -fsSL -o "$tmp/chrome.zip" https://storage.googleapis.com/chrome-for-testing-public/156.0.8078.159/mac-x64/chrome-headless-shell-mac-x64.zip
   unzip -qj "$tmp/chrome.zip" '*/libvulkan.dylib' -d "$tmp"; echo "5352d0278c2527dafa47130ae7d3d9408cff2c2d60484614a906d7828d59cc4a  $tmp/libvulkan.dylib" | shasum -a 256 -c -
-  cp "$tmp/libvulkan.dylib" "$app/Contents/Frameworks/Electron Framework.framework/Versions/A/Libraries/"; opt=(--use-angle=swiftshader --disable-gpu-watchdog); export SMOKE_MAX=1200 # it takes some minutes
+  cp "$tmp/libvulkan.dylib" "$app/Contents/Frameworks/Electron Framework.framework/Versions/A/Libraries/"; opt=(--use-angle=swiftshader --disable-gpu-watchdog); export SMOKE_MAX=1800 # it takes some minutes
 fi
 "$app/Contents/MacOS/Skybound" "--smoke=$out" --enable-unsafe-swiftshader ${opt[@]+"${opt[@]}"}

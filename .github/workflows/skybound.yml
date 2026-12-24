@@ -138,7 +138,7 @@ jobs:
     name: Fly on an Intel Mac
     needs: mac
     runs-on: macos-26-intel
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8

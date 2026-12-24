@@ -100,6 +100,7 @@ jobs:
           if (Test-Path "$env:LOCALAPPDATA\Programs\Skybound") { Get-ChildItem -Recurse "$env:LOCALAPPDATA\Programs\Skybound"; throw 'Something was left behind' }
       - uses: actions/upload-artifact@v7
         if: always()
+        continue-on-error: true
         with:
           name: pictures-windows
           path: |
@@ -108,11 +109,11 @@ jobs:
           retention-days: 14
 
   mac: # on an Intel Mac: GitHub has more of them free, and the app is packed for both kinds in any case
-    name: Pack for Mac and fly there
+    name: Pack for Mac
     needs: game
     if: needs.game.outputs.fresh == 'true' || github.event_name == 'workflow_dispatch'
     runs-on: macos-26-intel
-    timeout-minutes: 45
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -132,12 +133,24 @@ jobs:
           path: desktop/out/Skybound-Mac.dmg
           retention-days: 1
           compression-level: 0
+
+  intel:
+    name: Fly on an Intel Mac
+    needs: mac
+    runs-on: macos-26-intel
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: mac
       - name: Open the disk image, copy the app, start and fly
-        run: bash desktop/check/mac.sh desktop/out/Skybound-Mac.dmg flight soft
+        run: bash desktop/check/mac.sh Skybound-Mac.dmg flight soft
       - uses: actions/upload-artifact@v7
         if: always()
+        continue-on-error: true
         with:
-          name: pictures-mac
+          name: pictures-mac-intel
           path: |
             flight/*.png
             flight/*.json
@@ -153,9 +166,11 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: mac
-      - run: bash desktop/check/mac.sh Skybound-Mac.dmg flight
+      - name: Open the disk image, copy the app, start and fly
+        run: bash desktop/check/mac.sh Skybound-Mac.dmg flight
       - uses: actions/upload-artifact@v7
         if: always()
+        continue-on-error: true
         with:
           name: pictures-mac-apple
           path: |
@@ -165,8 +180,8 @@ jobs:
 
   release:
     name: Put it on the Releases page
-    needs: [game, mac, apple, windows]
-    if: ${{ !cancelled() && needs.game.outputs.fresh == 'true' && needs.windows.result == 'success' && needs.mac.result == 'success' && needs.apple.result != 'failure' && github.ref_name == github.event.repository.default_branch }}
+    needs: [game, mac, intel, apple, windows]
+    if: ${{ !cancelled() && needs.game.outputs.fresh == 'true' && needs.windows.result == 'success' && needs.intel.result == 'success' && needs.apple.result != 'failure' && github.ref_name == github.event.repository.default_branch }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -190,7 +205,7 @@ jobs:
           if [ "$APPLE" = success ]; then
             echo "GitHub built these files from this version of the code, then started and flew both apps on Windows and on a Mac (Apple chip and Intel)."
           else
-            echo "GitHub built these files from this version of the code, then started and flew both apps on Windows and on an Intel Mac. No Mac with an Apple chip was free for this check, so the app has not been started on one yet."
+            echo "GitHub built these files from this version of the code, then started and flew both apps on Windows and on an Intel Mac, both without a graphics card. No Mac with an Apple chip was free for this check, so the app has not been started on one yet."
           fi >> notes.md
           if gh release view "v$VERSION" > /dev/null 2>&1; then
             gh release edit "v$VERSION" --notes-file notes.md

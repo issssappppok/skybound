@@ -133,7 +133,7 @@ jobs:
           retention-days: 1
           compression-level: 0
       - name: Open the disk image, copy the app, start and fly
-        run: bash desktop/check/mac.sh desktop/out/Skybound-Mac.dmg flight
+        run: bash desktop/check/mac.sh desktop/out/Skybound-Mac.dmg flight soft
       - uses: actions/upload-artifact@v7
         if: always()
         with:
